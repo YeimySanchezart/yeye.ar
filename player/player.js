@@ -45,6 +45,41 @@ AFRAME.registerComponent("occluder", {
   },
 });
 
+// Gentle looping movement for one layer, from its manifest "motion" block:
+//   { "type": "sway",   "x": 0.015, "period": 6, "phase": 0.3 }  left-right
+//   { "type": "circle", "radius": 0.004, "period": 10, "phase": 0.7, "direction": -1 }
+// Distances are in painting widths, period in seconds, phase 0-1 (offsets
+// the start so layers don't move in sync). Moves the mesh inside the layer,
+// so it adds to depth-parallax instead of fighting it.
+AFRAME.registerComponent("layer-motion", {
+  schema: {
+    type: { default: "sway" },
+    x: { default: 0.015 },
+    y: { default: 0 },
+    radius: { default: 0.004 },
+    period: { default: 6 },
+    phase: { default: 0 },
+    direction: { default: 1 },
+  },
+  tick: function (time) {
+    const mesh = this.el.getObject3D("mesh");
+    if (!mesh) return;
+    const d = this.data;
+    const a = 2 * Math.PI * (time / 1000 / d.period + d.phase);
+    let dx, dy;
+    if (d.type === "circle") {
+      dx = d.radius * Math.cos(a * d.direction);
+      dy = d.radius * Math.sin(a * d.direction);
+    } else {
+      dx = d.x * Math.sin(a);
+      dy = d.y * Math.sin(a);
+    }
+    // the layer is scaled to its size, so convert painting widths to mesh units
+    const s = this.el.object3D.scale;
+    mesh.position.set(dx / s.x, dy / s.y, 0);
+  },
+});
+
 // Turns { a: 1, b: true } into "a: 1; b: true" for A-Frame attributes
 function toAttr(obj) {
   return Object.entries(obj)
@@ -295,6 +330,7 @@ async function loadARExperience(manifest) {
         );
 
         if (overlay.occluder) mediaEl.setAttribute("occluder", "");
+        if (overlay.motion) mediaEl.setAttribute("layer-motion", toAttr(overlay.motion));
 
         // Start invisible to prevent black frames during loading
         mediaEl.setAttribute("visible", "false");
