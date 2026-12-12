@@ -76,12 +76,116 @@ AFRAME.registerComponent("layer-motion", {
       dx = d.x * Math.sin(a);
       dy = d.y * Math.sin(a);
     }
+    // extra offset set by a tap reaction (see setupTaps)
+    const tap = this.el.tapOffset || { x: 0, y: 0, s: 0 };
     // the layer is scaled to its size, so convert painting widths to mesh units
     const s = this.el.object3D.scale;
-    mesh.position.set(dx / s.x, dy / s.y, 0);
-    if (d.scale) mesh.scale.setScalar(1 + d.scale * Math.sin(a));
+    mesh.position.set((dx + tap.x) / s.x, (dy + tap.y) / s.y, 0);
+    mesh.scale.setScalar(1 + (d.scale ? d.scale * Math.sin(a) : 0) + tap.s);
+    this.velocitySign = Math.cos(a) >= 0 ? 1 : -1;
   },
 });
+
+// ---------- Tap reactions ----------
+// Layers with "tap": { "type": "ripple" } send rings across the water when
+// tapped; "dart" makes the layer shoot sideways and drift back. Taps are
+// matched to the nearest tap layer on screen with a generous margin, so
+// small things are easy to hit on a phone.
+
+function animateFor(duration, step, done) {
+  const t0 = performance.now();
+  function frame(now) {
+    const t = Math.min(1, (now - t0) / duration);
+    step(t);
+    if (t < 1) requestAnimationFrame(frame);
+    else if (done) done();
+  }
+  requestAnimationFrame(frame);
+}
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function spawnRipples(root, el, cfg) {
+  const p = el.object3D.position;
+  const k = 1 - p.z; // the layer was shrunk by (1 - z) to line up; undo it to land on the water
+  const rings = cfg.rings || 3;
+  const size = cfg.size || 0.14;
+  for (let i = 0; i < rings; i++) {
+    setTimeout(() => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: cfg.color || "#c8f6ff", transparent: true, opacity: 0.85, depthWrite: false,
+      });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 64), mat);
+      ring.renderOrder = 1;
+      ring.position.set(p.x / k, p.y / k, (cfg.z ?? 0) + 0.002);
+      root.object3D.add(ring);
+      animateFor(1800, (t) => {
+        const r = 0.01 + size * easeOut(t);
+        ring.scale.set(r, r * 0.55, 1); // flattened, like a ripple seen at an angle
+        mat.opacity = 0.85 * (1 - t);
+      }, () => {
+        root.object3D.remove(ring);
+        ring.geometry.dispose();
+        mat.dispose();
+      });
+    }, i * 280);
+  }
+  // the pad itself bobs
+  el.tapOffset = el.tapOffset || { x: 0, y: 0, s: 0 };
+  animateFor(700, (t) => { el.tapOffset.s = 0.12 * Math.sin(Math.PI * t) * (1 - t); });
+}
+
+function dart(el, cfg) {
+  if (el.darting) return;
+  el.darting = true;
+  el.tapOffset = el.tapOffset || { x: 0, y: 0, s: 0 };
+  const motion = el.components["layer-motion"];
+  const dir = cfg.direction || (motion && motion.velocitySign) || -1;
+  const dist = cfg.distance || 0.12;
+  animateFor(380, (t) => {
+    el.tapOffset.x = dir * dist * easeOut(t);
+    el.tapOffset.y = 0.01 * Math.sin(Math.PI * t * 3) * (1 - t);
+  }, () => {
+    animateFor(2600, (t) => {
+      el.tapOffset.x = dir * dist * (1 - easeInOut(t));
+      el.tapOffset.y = 0;
+    }, () => { el.darting = false; });
+  });
+}
+
+function setupTaps() {
+  const sceneEl = document.querySelector("a-scene");
+  const root = document.getElementById("target-root");
+  const taps = Array.from(root.querySelectorAll("[data-tap]"));
+  if (!taps.length) return;
+  const c = new THREE.Vector3();
+  const corner = new THREE.Vector3();
+  window.addEventListener("pointerup", (e) => {
+    if (e.target.closest && e.target.closest("a, button")) return;
+    if (!root.object3D.visible || !sceneEl.camera) return; // painting not tracked
+    const rect = sceneEl.canvas.getBoundingClientRect();
+    const toScreen = (v) => [(v.x + 1) / 2 * rect.width + rect.left, (1 - v.y) / 2 * rect.height + rect.top];
+    let best = null;
+    let bestGap = Infinity;
+    for (const el of taps) {
+      const o = el.object3D;
+      if (!o.visible) continue;
+      o.updateMatrixWorld();
+      c.setFromMatrixPosition(o.matrixWorld).project(sceneEl.camera);
+      if (c.z > 1) continue;
+      corner.set(0.5, 0.5, 0).applyMatrix4(o.matrixWorld).project(sceneEl.camera);
+      const [cx, cy] = toScreen(c);
+      const [kx, ky] = toScreen(corner);
+      const half = Math.hypot(kx - cx, ky - cy) * 0.8;
+      const gap = Math.hypot(e.clientX - cx, e.clientY - cy) - half;
+      if (gap < 45 && gap < bestGap) { best = el; bestGap = gap; }
+    }
+    if (!best) return;
+    const cfg = best.tapConfig;
+    if (cfg.type === "ripple") spawnRipples(root, best, cfg);
+    else if (cfg.type === "dart") dart(best, cfg);
+  });
+}
 
 // Turns { a: 1, b: true } into "a: 1; b: true" for A-Frame attributes
 function toAttr(obj) {
@@ -334,6 +438,12 @@ async function loadARExperience(manifest) {
 
         if (overlay.occluder) mediaEl.setAttribute("occluder", "");
         if (overlay.motion) mediaEl.setAttribute("layer-motion", toAttr(overlay.motion));
+        if (overlay.tap) {
+          // tap reactions move the layer through layer-motion
+          if (!overlay.motion) mediaEl.setAttribute("layer-motion", "x: 0; y: 0");
+          mediaEl.setAttribute("data-tap", overlay.tap.type);
+          mediaEl.tapConfig = overlay.tap;
+        }
 
         // Start invisible to prevent black frames during loading
         mediaEl.setAttribute("visible", "false");
@@ -397,6 +507,7 @@ async function loadARExperience(manifest) {
         arElements.forEach((el) => {
           el.setAttribute("visible", "true");
         });
+        setupTaps();
         loadingEl.classList.add("hidden");
 
         // Start ambient audio when AR experience is ready
