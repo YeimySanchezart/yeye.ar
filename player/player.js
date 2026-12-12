@@ -30,6 +30,21 @@ const DEFAULTS = {
   },
 };
 
+// Invisible layer that still hides what is behind it. Used as a "window
+// frame" around a painting so layers placed behind the canvas (negative z)
+// don't show outside its edges when the phone looks from the side.
+AFRAME.registerComponent("occluder", {
+  tick: function () {
+    const mesh = this.el.getObject3D("mesh");
+    if (mesh && mesh.material.colorWrite !== false) {
+      mesh.material.colorWrite = false;
+      mesh.material.transparent = false;
+      mesh.material.needsUpdate = true;
+      mesh.renderOrder = -1;
+    }
+  },
+});
+
 // Turns { a: 1, b: true } into "a: 1; b: true" for A-Frame attributes
 function toAttr(obj) {
   return Object.entries(obj)
@@ -278,6 +293,8 @@ async function loadARExperience(manifest) {
           "depth-parallax",
           `baseDepth: ${zPos}; ${toAttr({ ...DEFAULTS.parallax, ...manifest.parallax, ...overlay.parallax })}`
         );
+
+        if (overlay.occluder) mediaEl.setAttribute("occluder", "");
 
         // Start invisible to prevent black frames during loading
         mediaEl.setAttribute("visible", "false");

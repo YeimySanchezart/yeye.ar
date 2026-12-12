@@ -76,6 +76,8 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
       "alphaTest": 0.3,                    // optional, images: skip pixels below this
                                            // alpha so overlapping cut-outs at different
                                            // depths don't punch holes in each other
+      "occluder": true,                    // optional: draw nothing but hide what is
+                                           // behind (e.g. a frame around the canvas)
       "parallax": { "depthScale": 0.2 }    // optional, overrides for this layer
     }
   ]
