@@ -1,0 +1,70 @@
+/* === GLOBAL STYLES === */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  /* === PERFORMANCE OPTIMIZATIONS === */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+
+  /* === USER INTERACTION PREVENTION === */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Ensure full viewport coverage */
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+a-scene {
+  /* Ensure scene covers full viewport */
+  width: 100% !important;
+  height: 100% !important;
+}
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+.error {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  background: #ff4444;
+  color: white;
+  padding: 10px;
+  border-radius: 5px;
+  z-index: 1000;
+}
+.hidden {
+  display: none;
+}
+/* Hide MindAR default UI elements */
+.mindar-ui-loading,
+.mindar-ui-scanning,
+.mindar-ui-error {
+  display: none !important;
+}
+
+/* Instagram link styles */
+.instagram-link a:hover {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+.instagram-link a:active {
+  opacity: 0.6;
+}

@@ -1,154 +1,100 @@
-# AR QR Gallery
+# yeye.ar
 
-A simple WebAR experience built with A-Frame and MindAR. Visitors scan a QR code next to an artwork, the browser opens the AR experience, and animated overlays render directly on top of the piece.
+WebAR for Yeimy Sanchez's paintings. A visitor scans the QR code next to a
+painting, the page opens the phone camera, recognises the canvas and plays
+animated layers on top of it.
 
-## Quick start
+Built with [A-Frame](https://aframe.io) 1.6 and
+[MindAR](https://github.com/hiukim/mind-ar-js) 1.2.5, loaded from a CDN.
+There is no build step: it's a static site.
 
-1. Clone this repository.
-2. Serve the project locally with any static server (examples below).
-3. Open the served URL on a modern mobile browser and browse the gallery.
+## Layout
 
-### Using `npx serve`
+```
+index.html                  gallery page listing the artworks
+player/                     shared code used by every artwork
+  player.js                 reads manifest.json and builds the AR scene
+  player.css
+  components/
+    chroma-key.js           makes a colour in a video transparent (e.g. magenta)
+    depth-parallax.js       moves layers slightly with the viewer, by depth (z)
+    tracking-stabilizer.js  smooths tracking jitter when the phone is close
+ar/<slug>/                  one folder per artwork; its URL is /ar/<slug>/
+  index.html                tiny page that loads ../../player/ (same for all)
+  manifest.json             everything specific to this artwork
+  manifest.stg.json         optional, used with ?stg (see Staging)
+  target.mind               compiled MindAR image target of the painting
+  assets/                   images, videos and audio for the layers
+```
+
+QR codes point at `/ar/<slug>/index.html`, so never rename an artwork folder
+that already has a printed QR code.
+
+## Run locally
 
 ```bash
-npx serve .
+npx serve .            # or: python3 -m http.server 8080
 ```
 
-### Using Python
+The camera only works over HTTPS (or `localhost`), so to try it on a phone use
+GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
 
-```bash
-python3 -m http.server 8080
-```
+## Adding an artwork
 
-Then open `http://localhost:8080` in your browser.
+1. Copy `ar/paramo/index.html` to `ar/<slug>/index.html` (no changes needed).
+2. Compile a photo or scan of the painting into `ar/<slug>/target.mind` with the
+   [MindAR image compiler](https://hiukim.github.io/mind-ar-js-doc/tools/compile).
+3. Put the layer files in `ar/<slug>/assets/` and write `ar/<slug>/manifest.json`.
+4. Add a card for it in the root `index.html`.
 
-## How it works
+## manifest.json
 
-- **Simple Architecture**: Each AR experience is completely self-contained in its own directory
-- **No Complex Routing**: Direct links to `/ar/<slug>/index.html`
-- **Manifest-Driven**: Each experience reads a `manifest.json` file to configure overlays
-- **Browser-Native**: Uses CDN versions of A-Frame and MindAR, no build process required
-- **Mobile-First**: Optimized for mobile browsers with proper camera handling
-
-## Sample artworks
-
-| Experience  | Description                               | Link                     |
-| ----------- | ----------------------------------------- | ------------------------ |
-| **Demo**    | Simple development example                | `/ar/demo/index.html`    |
-| **Monarch** | Butterfly concept with animated overlays  | `/ar/monarch/index.html` |
-| **Lotus**   | Luminous lotus with three dynamic layers  | `/ar/lotus/index.html`   |
-| **Paramo**  | Interactive landscape with video elements | `/ar/paramo/index.html`  |
-
-## Repository layout
-
-```
-ar/
-  demo/           # Simple demo AR experience
-    index.html    # Self-contained AR app
-    manifest.json # Configuration
-    target.mind   # MindAR tracking target
-    assets/       # Overlay images/videos
-  monarch/        # Butterfly AR experience
-  lotus/          # Lotus AR experience
-  paramo/         # Landscape AR experience
-docs/             # Documentation
-.github/workflows/ # CI validation
-```
-
-## Key simplifications
-
-**Before**: 1686+ lines of complex JavaScript across 6 modules, device detection, complex routing, preloading systems, fallback handling.
-
-**After**: ~130 lines per AR experience, everything self-contained, direct approach using A-Frame and MindAR with simple manifest loading.
-
-### What was removed:
-
-- Complex SPA routing system
-- Device capability detection
-- Progress bars and preloading UI
-- Support for legacy browsers
-- Complex state management
-- 6 separate JavaScript modules
-- Custom CSS framework
-- Vendored library files
-
-### What remains:
-
-- Clean AR experiences that just work
-- Manifest-driven configuration
-- Support for images and videos
-- Error handling
-- Mobile optimization
-
-## Adding a new artwork
-
-1. Create a new folder under `/ar/<slug>/` (e.g., `/ar/myart/`).
-2. Copy the structure from an existing artwork (e.g., `/ar/demo/`):
-   ```
-   ar/myart/
-     index.html      # Copy from demo and update title
-     manifest.json   # Configure your overlays
-     target.mind     # Your MindAR tracking target
-     assets/         # Your overlay images/videos
-   ```
-3. Update `manifest.json`:
-   - Set `title` and `aboutLink`
-   - Configure each overlay with `position`, `scale`, and asset URLs
-   - Supported formats: PNG, JPG, GIF, WebP, MP4
-4. Replace `target.mind` with your MindAR tracking target
-5. Add your overlay assets to the `assets/` folder
-6. Update the main gallery page (`index.html`) to include a link to your new experience
-
-### Example manifest.json:
-
-```json
+```jsonc
 {
-  "title": "My Artwork",
-  "aboutLink": "https://mywebsite.com",
-  "target": "target.mind",
+  "title": "Paramo",                       // page title and loading text
+  "target": "target.mind",                 // optional, this is the default
+  "instagram": { "url": "...", "label": "yeye" },          // optional link
+  "audio": { "src": "assets/river.mp3", "volume": 0.3 },   // optional ambient loop
+  "mindar":     { "filterMinCF": 0.001 },  // optional MindAR tuning
+  "stabilizer": { "wobbleThreshold": 0.008 },              // optional
+  "parallax":   { "depthScale": 0.3 },     // optional, for all layers
   "overlays": [
     {
-      "id": "layer-1",
-      "url": { "png": "assets/overlay1.png" },
-      "position": [0, 0, 0.1],
-      "scale": [1, 1, 1],
-      "opacity": 1.0
+      "id": "bush-video",
+      "url": { "mp4": "assets/bush.mp4" }, // or png / jpg / gif / webp / webm
+      "position": [0, -0.2, 0.4],          // x, y, z
+      "scale": [1.1625, 0.805, 1],         // width, height, 1
+      "opacity": 0.9,
+      "chroma": {                          // optional, videos only
+        "color": "#FF00FF",                // colour made transparent
+        "threshold": 0.7,
+        "smoothing": 0,
+        "backgroundMask": [1.1625, 1.5]    // optional: fade out outside this w,h
+      },
+      "parallax": { "depthScale": 0.2 }    // optional, overrides for this layer
     }
   ]
 }
 ```
 
-## Asset guidelines
+Units: the painting is 1.0 wide and centred on 0,0; y goes up. A painting with
+an aspect ratio of 2:1 therefore spans x from -0.5 to 0.5 and y from -0.25 to
+0.25. `z` is the layer's distance in front of the canvas and drives the
+parallax. Defaults for `mindar`, `stabilizer` and `parallax` are at the top of
+`player/player.js`.
 
-- Keep overlay images ≤ 1920px on the longest edge
-- Use PNG for images with transparency
-- Use MP4 for videos (autoplay, loop, muted)
-- Generate `target.mind` files using the MindAR CLI or online editor
-- Test locally before deploying
+Videos play muted, looped and inline. Keep images ≤ 1920 px on the long edge
+and compress videos (ffmpeg) before committing.
+
+## Staging
+
+Open `/ar/<slug>/?stg` to load `manifest.stg.json` instead of `manifest.json`.
+Try changes there on a phone, then copy them into `manifest.json` when happy.
 
 ## Deployment
 
-### GitHub Pages
-
-1. Push to GitHub
-2. Enable GitHub Pages (Settings → Pages → Deploy from `main` branch)
-3. Access via `https://yourusername.github.io/yourrepo/`
-
-### Any Static Host
-
-Just upload the files - no build process required!
-
-## Technical details
-
-Each AR experience is a single HTML file that:
-
-1. Loads A-Frame and MindAR from CDN
-2. Reads the local `manifest.json`
-3. Creates A-Frame assets and entities dynamically
-4. Handles basic error states
-
-The total code per experience is ~130 lines, making it easy to customize and maintain.
+Any static host works (e.g. GitHub Pages from `main`): upload the repository as is.
 
 ## License
 
-Released under the MIT License. See [`LICENSE`](./LICENSE) for details.
+MIT, see [`LICENSE`](./LICENSE).
