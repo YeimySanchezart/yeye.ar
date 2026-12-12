@@ -73,6 +73,9 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
         "smoothing": 0,
         "backgroundMask": [1.1625, 1.5]    // optional: fade out outside this w,h
       },
+      "alphaTest": 0.3,                    // optional, images: skip pixels below this
+                                           // alpha so overlapping cut-outs at different
+                                           // depths don't punch holes in each other
       "parallax": { "depthScale": 0.2 }    // optional, overrides for this layer
     }
   ]

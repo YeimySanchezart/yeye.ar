@@ -1,0 +1,40 @@
+{
+  "title": "Sueño",
+  "version": "2026-12-12",
+  "target": "target.mind",
+  "instagram": {
+    "url": "http://instagram.com/yeye.art_",
+    "label": "yeye"
+  },
+  "overlays": [
+    {"id": "plate", "url": {"jpg": "assets/plate.jpg"}, "position": [0, 0, 0], "scale": [1, 0.4132, 1], "opacity": 1.0},
+    {"id": "sparkle-dots", "url": {"webp": "assets/sparkle-dots.webp"}, "position": [-0.258, 0.1117, 0.012], "scale": [0.4525, 0.151, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "red-sun", "url": {"webp": "assets/red-sun.webp"}, "position": [-0.4707, 0.0048, 0.015], "scale": [0.0436, 0.0441, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-1", "url": {"webp": "assets/lily-pad-1.webp"}, "position": [-0.3924, 0.0193, 0.02], "scale": [0.0378, 0.0195, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-2", "url": {"webp": "assets/lily-pad-2.webp"}, "position": [-0.345, 0.0138, 0.022], "scale": [0.0514, 0.0284, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-5", "url": {"webp": "assets/lily-pad-5.webp"}, "position": [-0.2289, 0.0189, 0.022], "scale": [0.0403, 0.0324, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "fish-outline-red-3", "url": {"webp": "assets/fish-outline-red-3.webp"}, "position": [-0.3385, 0.0702, 0.025], "scale": [0.0237, 0.0139, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "star-small-1", "url": {"webp": "assets/star-small-1.webp"}, "position": [-0.1422, 0.0906, 0.025], "scale": [0.0116, 0.0116, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "bubble-small", "url": {"webp": "assets/bubble-small.webp"}, "position": [-0.3044, 0.0669, 0.025], "scale": [0.0116, 0.0124, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "star-small-2", "url": {"webp": "assets/star-small-2.webp"}, "position": [-0.4507, 0.0496, 0.025], "scale": [0.0119, 0.0116, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-4", "url": {"webp": "assets/lily-pad-4.webp"}, "position": [-0.232, -0.0088, 0.025], "scale": [0.0543, 0.0346, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "star-big", "url": {"webp": "assets/star-big.webp"}, "position": [-0.2904, 0.1797, 0.03], "scale": [0.0219, 0.0249, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "fish-outline-red-2", "url": {"webp": "assets/fish-outline-red-2.webp"}, "position": [-0.4516, 0.1289, 0.03], "scale": [0.0402, 0.0229, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "fish-outline-red-1", "url": {"webp": "assets/fish-outline-red-1.webp"}, "position": [-0.2255, 0.1378, 0.03], "scale": [0.047, 0.0251, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "bubble-big", "url": {"webp": "assets/bubble-big.webp"}, "position": [-0.2577, 0.0787, 0.03], "scale": [0.0269, 0.0284, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-6", "url": {"webp": "assets/lily-pad-6.webp"}, "position": [-0.1122, -0.0288, 0.03], "scale": [0.0435, 0.0221, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "planet", "url": {"webp": "assets/planet.webp"}, "position": [-0.1179, 0.1446, 0.035], "scale": [0.0473, 0.0465, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "red-flowers-with-reeds", "url": {"webp": "assets/red-flowers-with-reeds.webp"}, "position": [-0.0654, 0.0999, 0.035], "scale": [0.0537, 0.0775, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "peach-shape-top", "url": {"webp": "assets/peach-shape-top.webp"}, "position": [0.0711, 0.1742, 0.035], "scale": [0.1138, 0.0503, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "palm-tree", "url": {"webp": "assets/palm-tree.webp"}, "position": [-0.384, 0.1042, 0.045], "scale": [0.1009, 0.1289, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "face", "url": {"webp": "assets/face.webp"}, "position": [0.1334, -0.0234, 0.05], "scale": [0.4592, 0.3458, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-3", "url": {"webp": "assets/lily-pad-3.webp"}, "position": [-0.2429, -0.1427, 0.05], "scale": [0.1108, 0.0633, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "arm", "url": {"webp": "assets/arm.webp"}, "position": [-0.3628, -0.0555, 0.055], "scale": [0.2194, 0.0847, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-7", "url": {"webp": "assets/lily-pad-7.webp"}, "position": [0.0793, -0.1659, 0.065], "scale": [0.0991, 0.0342, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-8", "url": {"webp": "assets/lily-pad-8.webp"}, "position": [0.2701, -0.1513, 0.065], "scale": [0.0601, 0.0431, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "leaves-plant", "url": {"webp": "assets/leaves-plant.webp"}, "position": [-0.3979, -0.1142, 0.07], "scale": [0.1342, 0.1559, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lily-pad-9", "url": {"webp": "assets/lily-pad-9.webp"}, "position": [0.3436, -0.1167, 0.07], "scale": [0.0545, 0.0275, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "coral", "url": {"webp": "assets/coral.webp"}, "position": [0.4003, -0.1048, 0.075], "scale": [0.1244, 0.1725, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "lotus-flower-and-bud", "url": {"webp": "assets/lotus-flower-and-bud.webp"}, "position": [0.357, 0.0424, 0.085], "scale": [0.1465, 0.188, 1], "opacity": 1.0, "alphaTest": 0.3}
+  ]
+}

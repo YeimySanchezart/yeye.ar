@@ -262,9 +262,12 @@ async function loadARExperience(manifest) {
           mediaEl.setAttribute("loop", "true");
         } else {
           // Image element
+          // Optional "alphaTest" (0-1): skip nearly transparent pixels so
+          // stacked cut-out layers at different depths don't hide each other
           mediaEl.setAttribute(
             "material",
-            `transparent: true; opacity: ${overlay.opacity || 1.0}`
+            `transparent: true; opacity: ${overlay.opacity || 1.0}` +
+              (overlay.alphaTest ? `; alphaTest: ${overlay.alphaTest}` : "")
           );
           console.log(`🖼️ Creating image element for ${overlay.id}`);
         }
