@@ -52,6 +52,8 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
 ```jsonc
 {
   "title": "Paramo",                       // page title and loading text
+  "version": "2026-12-12",                 // change it whenever assets change,
+                                           // so phones re-download them
   "target": "target.mind",                 // optional, this is the default
   "instagram": { "url": "...", "label": "yeye" },          // optional link
   "audio": { "src": "assets/river.mp3", "volume": 0.3 },   // optional ambient loop
@@ -83,8 +85,9 @@ an aspect ratio of 2:1 therefore spans x from -0.5 to 0.5 and y from -0.25 to
 parallax. Defaults for `mindar`, `stabilizer` and `parallax` are at the top of
 `player/player.js`.
 
-Videos play muted, looped and inline. Keep images ≤ 1920 px on the long edge
-and compress videos (ffmpeg) before committing.
+Videos play muted, looped and inline. Keep images ≤ 2048 px on the long edge
+(phones can't use bigger textures anyway) and compress videos (ffmpeg) before
+committing.
 
 ## Staging
 

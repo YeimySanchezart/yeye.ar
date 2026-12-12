@@ -43,6 +43,11 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// "?v=<version>" from the manifest, or nothing
+function versionQuery(manifest) {
+  return manifest.version ? `?v=${encodeURIComponent(manifest.version)}` : "";
+}
+
 function getManifestFile() {
   return new URLSearchParams(window.location.search).has("stg")
     ? "manifest.stg.json"
@@ -110,93 +115,6 @@ function addMinimalAudioButton() {
   document.body.appendChild(audioBtn);
 }
 
-// Asset preloading function with iOS compatibility
-function preloadAsset(url, type) {
-  return new Promise((resolve, reject) => {
-    const cacheBuster = Date.now();
-    const fullUrl = `${url}?v=${cacheBuster}`;
-    const isIOS = isIOSDevice();
-
-    // Set timeout to avoid hanging on iOS
-    const timeout = setTimeout(
-      () => {
-        console.warn(`⏰ Preload timeout for ${type}: ${url}`);
-        resolve(null); // Resolve with null instead of rejecting
-      },
-      isIOS ? 5000 : 10000
-    ); // Shorter timeout on iOS
-
-    if (type === "video") {
-      const video = document.createElement("video");
-      video.preload = isIOS ? "metadata" : "auto"; // Less aggressive preload on iOS
-      video.muted = true;
-      video.crossOrigin = "anonymous";
-      video.playsInline = true; // Essential for iOS
-
-      const onLoaded = () => {
-        clearTimeout(timeout);
-        console.log(`✅ Preloaded video: ${url}`);
-        resolve(video);
-      };
-
-      const onError = (e) => {
-        clearTimeout(timeout);
-        console.warn(`⚠️ Video preload failed (continuing): ${url}`, e);
-        resolve(null); // Continue instead of failing
-      };
-
-      // Use single event listener for iOS compatibility
-      if (isIOS) {
-        video.addEventListener("loadedmetadata", onLoaded);
-      } else {
-        video.addEventListener("loadeddata", onLoaded);
-      }
-      video.addEventListener("error", onError);
-
-      video.src = fullUrl;
-    } else if (type === "audio") {
-      const audio = document.createElement("audio");
-      audio.preload = isIOS ? "metadata" : "auto";
-      audio.crossOrigin = "anonymous";
-
-      const onLoaded = () => {
-        clearTimeout(timeout);
-        console.log(`✅ Preloaded audio: ${url}`);
-        resolve(audio);
-      };
-
-      const onError = (e) => {
-        clearTimeout(timeout);
-        console.warn(`⚠️ Audio preload failed (continuing): ${url}`, e);
-        resolve(null);
-      };
-
-      audio.addEventListener("loadedmetadata", onLoaded);
-      audio.addEventListener("error", onError);
-
-      audio.src = fullUrl;
-    } else {
-      // Image preloading
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-
-      img.onload = () => {
-        clearTimeout(timeout);
-        console.log(`✅ Preloaded image: ${url}`);
-        resolve(img);
-      };
-
-      img.onerror = (e) => {
-        clearTimeout(timeout);
-        console.warn(`⚠️ Image preload failed (continuing): ${url}`, e);
-        resolve(null);
-      };
-
-      img.src = fullUrl;
-    }
-  });
-}
-
 // ========================================
 // MAIN APPLICATION FUNCTIONS
 // ========================================
@@ -206,65 +124,12 @@ async function loadARExperience(manifest) {
   try {
     console.log("🚀 Starting AR experience...");
 
-    // Create cache-busting timestamp
-    const cacheBuster = Date.now();
-
-    // Update loading text to show preloading
-    const loadingEl = document.getElementById("loading");
-    loadingEl.innerHTML =
-      "<h3>Loading AR Experience...</h3><p>Preloading assets...</p>";
-
-    // Preload all assets with iOS-friendly approach
-    console.log("📦 Preloading all assets...");
-    const isIOS = isIOSDevice();
-
-    const preloadPromises = manifest.overlays
-      .map(async (overlay) => {
-        if (overlay.url.mp4 || overlay.url.webm) {
-          let baseVideoUrl = overlay.url.mp4 || overlay.url.webm;
-          console.log(`🎥 Preloading video: ${baseVideoUrl}`);
-          return preloadAsset(baseVideoUrl, "video");
-        } else {
-          const imageUrl =
-            overlay.url.png ||
-            overlay.url.jpg ||
-            overlay.url.gif ||
-            overlay.url.webp;
-          if (imageUrl) {
-            console.log(`🖼️ Preloading image: ${imageUrl}`);
-            return preloadAsset(imageUrl, "image");
-          }
-        }
-      })
-      .filter(Boolean);
-
-    // Wait for all assets with global timeout for iOS
-    try {
-      if (isIOS) {
-        // Shorter timeout for iOS to prevent hanging
-        await Promise.race([
-          Promise.all(preloadPromises),
-          new Promise((resolve) =>
-            setTimeout(() => {
-              console.log(
-                "📱 iOS: Continuing with partial asset loading..."
-              );
-              resolve();
-            }, 8000)
-          ),
-        ]);
-      } else {
-        await Promise.all(preloadPromises);
-      }
-      console.log("✅ Asset preloading completed!");
-    } catch (error) {
-      console.warn(
-        "⚠️ Some assets failed to preload, continuing...",
-        error
-      );
-    }
+    // Only bust caches when the manifest's "version" changes, so phones
+    // can reuse downloaded assets on repeat visits.
+    const v = versionQuery(manifest);
 
     // Update loading text
+    const loadingEl = document.getElementById("loading");
     loadingEl.innerHTML =
       "<h3>Loading AR Experience...</h3><p>Creating AR scene...</p>";
 
@@ -289,7 +154,7 @@ async function loadARExperience(manifest) {
 
           // Create video element
           assetEl = document.createElement("video");
-          assetEl.src = `${finalUrl}?v=${cacheBuster}`;
+          assetEl.src = `${finalUrl}${v}`;
           assetEl.setAttribute("autoplay", "false"); // Don't autoplay, we'll control this
           assetEl.setAttribute("loop", "true");
           assetEl.setAttribute("muted", "true");
@@ -327,7 +192,7 @@ async function loadARExperience(manifest) {
             return;
           }
 
-          assetEl.src = `${imageUrl}?v=${cacheBuster}`;
+          assetEl.src = `${imageUrl}${v}`;
           assetEl.setAttribute("crossorigin", "anonymous");
 
           // Image event listeners
@@ -519,7 +384,7 @@ const INSTAGRAM_ICON =
 
 // Builds the page (overlay UI, audio, A-Frame scene) from the manifest
 function buildPage(manifest) {
-  const cacheBuster = Date.now();
+  const v = versionQuery(manifest);
   const title = manifest.title || "AR";
   document.title = `${title} - AR Experience`;
 
@@ -545,13 +410,13 @@ function buildPage(manifest) {
   if (manifest.audio) {
     html += `
     <audio id="ambient-audio" preload="auto" loop data-volume="${manifest.audio.volume ?? 0.3}">
-      <source src="${escapeHtml(manifest.audio.src)}" type="audio/mpeg" />
+      <source src="${escapeHtml(manifest.audio.src + v)}" type="audio/mpeg" />
     </audio>`;
   }
 
   const target = manifest.target || "target.mind";
   const mindar = toAttr({
-    imageTargetSrc: `./${target}?v=${cacheBuster}`,
+    imageTargetSrc: `./${target}${v}`,
     autoStart: true,
     uiLoading: "no",
     uiScanning: "no",
@@ -567,7 +432,7 @@ function buildPage(manifest) {
       mindar-image="${mindar}"
       vr-mode-ui="enabled: false"
       device-orientation-permission-ui="enabled: false"
-      renderer="alpha: true; antialias: true; colorManagement: true; physicallyCorrectLights: true; precision: highp; powerPreference: high-performance"
+      renderer="alpha: true; antialias: true; colorManagement: true; precision: medium; powerPreference: high-performance"
       style="position: fixed; top: 0; left: 0; width: 100%; height: 100%"
       embedded
     >
@@ -613,7 +478,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let manifest;
   try {
     const manifestFile = getManifestFile();
-    const response = await fetch(`./${manifestFile}?v=${Date.now()}`);
+    // no-cache = always ask the server, but reuse the copy if unchanged
+    const response = await fetch(`./${manifestFile}`, { cache: "no-cache" });
     if (!response.ok) {
       throw new Error(`Failed to load ${manifestFile}: ${response.status}`);
     }
@@ -635,14 +501,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     () => {
       console.log("🎬 Scene loaded, loading AR content...");
 
-      // Small delay to ensure MindAR is initialized
-      setTimeout(async () => {
-        try {
-          await loadARExperience(manifest);
-        } catch (error) {
-          showError(error);
-        }
-      }, 2000);
+      loadARExperience(manifest).catch(showError);
     },
     { once: true }
   );
