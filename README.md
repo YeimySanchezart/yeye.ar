@@ -80,6 +80,7 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
                                            // optional looping movement: "sway" (x/y
                                            // amplitude) or "circle" (radius, direction
                                            // 1/-1); painting widths, seconds, phase 0-1
+                                           // "scale": 0.01 also swells it by 1% (breathing)
       "occluder": true,                    // optional: draw nothing but hide what is
                                            // behind (e.g. a frame around the canvas)
       "parallax": { "depthScale": 0.2 }    // optional, overrides for this layer

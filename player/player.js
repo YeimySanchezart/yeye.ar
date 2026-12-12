@@ -48,6 +48,7 @@ AFRAME.registerComponent("occluder", {
 // Gentle looping movement for one layer, from its manifest "motion" block:
 //   { "type": "sway",   "x": 0.015, "period": 6, "phase": 0.3 }  left-right
 //   { "type": "circle", "radius": 0.004, "period": 10, "phase": 0.7, "direction": -1 }
+//   { "type": "sway", "x": 0, "y": 0.002, "scale": 0.008, "period": 4.5 }  breathing
 // Distances are in painting widths, period in seconds, phase 0-1 (offsets
 // the start so layers don't move in sync). Moves the mesh inside the layer,
 // so it adds to depth-parallax instead of fighting it.
@@ -60,6 +61,7 @@ AFRAME.registerComponent("layer-motion", {
     period: { default: 6 },
     phase: { default: 0 },
     direction: { default: 1 },
+    scale: { default: 0 }, // e.g. 0.01 = grows and shrinks by 1% (breathing)
   },
   tick: function (time) {
     const mesh = this.el.getObject3D("mesh");
@@ -77,6 +79,7 @@ AFRAME.registerComponent("layer-motion", {
     // the layer is scaled to its size, so convert painting widths to mesh units
     const s = this.el.object3D.scale;
     mesh.position.set(dx / s.x, dy / s.y, 0);
+    if (d.scale) mesh.scale.setScalar(1 + d.scale * Math.sin(a));
   },
 });
 
