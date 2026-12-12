@@ -4,7 +4,7 @@ WebAR for Yeimy Sanchez's paintings. A visitor scans the QR code next to a
 painting, the page opens the phone camera, recognises the canvas and plays
 animated layers on top of it.
 
-Built with [A-Frame](https://aframe.io) 1.6 and
+Built with [A-Frame](https://aframe.io) 1.8 and
 [MindAR](https://github.com/hiukim/mind-ar-js) 1.2.5, loaded from a CDN.
 There is no build step: it's a static site.
 
