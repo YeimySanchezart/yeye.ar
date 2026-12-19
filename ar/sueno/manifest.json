@@ -1,6 +1,6 @@
 {
   "title": "Sueño",
-  "version": "2026-12-19e",
+  "version": "2026-12-19f",
   "target": "target.mind",
   "instagram": {
     "url": "http://instagram.com/yeye.art_",
@@ -25,6 +25,7 @@
     {"id": "sky-stars-1", "url": {"webp": "assets/sky-stars-1.webp"}, "position": [0, 0.1245, 0.004], "scale": [2.2908, 1.245, 1], "opacity": 1.0, "revealFade": true, "alphaTest": 0.2, "motion": {"type": "sway", "x": 0, "twinkle": 0.5, "period": 3.1, "phase": 0}},
     {"id": "sky-stars-2", "url": {"webp": "assets/sky-stars-2.webp"}, "position": [0, 0.1212, 0.03], "scale": [2.231, 1.2125, 1], "opacity": 1.0, "revealFade": true, "alphaTest": 0.2, "motion": {"type": "sway", "x": 0, "twinkle": 0.6, "period": 4.3, "phase": 0.4}},
     {"id": "sky-stars-3", "url": {"webp": "assets/sky-stars-3.webp"}, "position": [0, 0.1175, 0.06], "scale": [2.162, 1.175, 1], "opacity": 1.0, "revealFade": true, "alphaTest": 0.2, "motion": {"type": "sway", "x": 0, "twinkle": 0.7, "period": 2.7, "phase": 0.7}},
+    {"id": "water-reflection", "url": {"webp": "assets/water-reflection.webp"}, "position": [0, -0.2852, 0.005], "scale": [1.1144, 0.1592, 1], "opacity": 1.0, "revealFade": true, "material": "depthWrite: false", "alphaTest": 0.01, "motion": {"type": "sway", "x": 0.002, "period": 3.7, "phase": 0}},
     {"id": "sparkle-dots", "url": {"webp": "assets/sparkle-dots.webp"}, "position": [-0.3264, 0.1414, -0.25], "scale": [0.5725, 0.1911, 1], "opacity": 1.0, "alphaTest": 0.3},
     {"id": "star-big", "url": {"webp": "assets/star-big.webp"}, "position": [-0.3652, 0.226, -0.22], "scale": [0.0275, 0.0313, 1], "opacity": 1.0, "alphaTest": 0.3},
     {"id": "star-small-2", "url": {"webp": "assets/star-small-2.webp"}, "position": [-0.5594, 0.0616, -0.21], "scale": [0.0147, 0.0144, 1], "opacity": 1.0, "alphaTest": 0.3},
