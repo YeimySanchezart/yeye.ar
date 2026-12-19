@@ -1,6 +1,6 @@
 {
   "title": "Sueño",
-  "version": "2026-12-20b",
+  "version": "2026-12-20c",
   "target": "target.mind",
   "instagram": {
     "url": "http://instagram.com/yeye.art_",
@@ -19,7 +19,7 @@
     {"id": "frame-left", "url": {"jpg": "assets/backdrop.jpg"}, "position": [-1.25, 0, 0], "scale": [1.5, 0.4132, 1], "occluder": true},
     {"id": "frame-right", "url": {"jpg": "assets/backdrop.jpg"}, "position": [1.25, 0, 0], "scale": [1.5, 0.4132, 1], "occluder": true},
     {"id": "backdrop", "url": {"jpg": "assets/backdrop.jpg"}, "position": [0, 0, -0.3], "scale": [4, 3, 1], "opacity": 1.0},
-    {"id": "hair", "url": {"webp": "assets/hair.webp"}, "position": [0, 0, -0.03], "scale": [1.03, 0.4256, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "hair", "url": {"webp": "assets/hair.webp"}, "position": [0, 0, -0.03], "scale": [1.03, 0.4256, 1], "opacity": 1.0, "alphaTest": 0.3, "wave": {"amp": 0.006, "period": 7, "freq": 3}},
     {"id": "water", "url": {"webp": "assets/water.webp"}, "position": [0, 0, 0.0], "scale": [1.0, 0.4132, 1], "opacity": 1.0, "alphaTest": 0.3},
     {"id": "sky-haze", "url": {"webp": "assets/sky-haze.webp"}, "position": [0, 0.1246, 0.003], "scale": [2.2931, 1.2463, 1], "opacity": 1.0, "revealFade": true, "material": "depthWrite: false", "alphaTest": 0.01},
     {"id": "sky-stars-1", "url": {"webp": "assets/sky-stars-1.webp"}, "position": [0, 0.1245, 0.004], "scale": [2.2908, 1.245, 1], "opacity": 1.0, "revealFade": true, "alphaTest": 0.2, "motion": {"type": "sway", "x": 0, "twinkle": 0.5, "period": 3.1, "phase": 0}},

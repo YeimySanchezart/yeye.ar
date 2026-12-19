@@ -118,6 +118,52 @@ AFRAME.registerComponent("layer-motion", {
   },
 });
 
+// Slow wave through a layer, like hair drifting in water, from its manifest
+// "wave" block: { "amp": 0.004, "period": 6, "freq": 3 }. The plane is
+// subdivided and its vertices pushed sideways; the push fades to nothing at
+// the plane's borders so the canvas edges stay put. amp in painting widths,
+// freq in waves per painting width, period in seconds.
+AFRAME.registerComponent("layer-wave", {
+  schema: {
+    amp: { default: 0.004 },
+    period: { default: 6 },
+    freq: { default: 3 },
+    edge: { default: 0.06 }, // painting widths over which the wave fades out at the borders
+  },
+  init: function () {
+    this.ready = false;
+  },
+  setup: function (mesh) {
+    const geo = new THREE.PlaneGeometry(1, 1, 96, 48);
+    mesh.geometry.dispose();
+    mesh.geometry = geo;
+    this.base = Float32Array.from(geo.attributes.position.array);
+    this.geo = geo;
+    this.ready = true;
+  },
+  tick: function (time) {
+    const mesh = this.el.getObject3D("mesh");
+    if (!mesh) return;
+    if (!this.ready || mesh.geometry !== this.geo) this.setup(mesh); // A-Frame may rebuild it
+    const d = this.data, s = this.el.object3D.scale;
+    const pos = mesh.geometry.attributes.position;
+    const b = this.base, arr = pos.array;
+    const t = time / 1000 / d.period;
+    const ax = d.amp / s.x, ay = (d.amp * 0.6) / s.y;
+    for (let i = 0; i < arr.length; i += 3) {
+      const u = b[i], v = b[i + 1]; // -0.5..0.5 in plane units
+      const px = u * s.x, py = v * s.y; // painting widths
+      const ex = Math.min(1, (s.x / 2 - Math.abs(px)) / d.edge);
+      const ey = Math.min(1, (s.y / 2 - Math.abs(py)) / d.edge);
+      const w = Math.max(0, ex) * Math.max(0, ey);
+      const ph = 2 * Math.PI * (py * d.freq - t) + Math.sin(2 * Math.PI * (px * d.freq * 0.7 + t * 0.5));
+      arr[i] = u + ax * w * Math.sin(ph);
+      arr[i + 1] = v + ay * w * Math.sin(2 * Math.PI * (px * d.freq * 0.8 - t * 0.8) + 1.3);
+    }
+    pos.needsUpdate = true;
+  },
+});
+
 // ---------- Opening reveal ----------
 // With "reveal" in the manifest, the layers start flat on the painting (so
 // it looks like the real canvas), then spread out to their depths with a
@@ -558,6 +604,7 @@ async function loadARExperience(manifest) {
           mediaEl.setAttribute("layer-motion", "x: 0; y: 0"); // carries the reveal
         }
         if (overlay.motion) mediaEl.setAttribute("layer-motion", toAttr(overlay.motion));
+        if (overlay.wave) mediaEl.setAttribute("layer-wave", toAttr(overlay.wave));
         if (overlay.tap) {
           // tap reactions move the layer through layer-motion
           if (!overlay.motion) mediaEl.setAttribute("layer-motion", "x: 0; y: 0");

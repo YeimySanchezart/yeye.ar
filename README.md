@@ -89,6 +89,9 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
                                            // "flare": 0.08 widens it along its own x by
                                            // up to 8%, never narrower (nostrils)
       "rotation": -42.2,                   // optional, degrees around the viewing axis
+      "wave": { "amp": 0.006, "period": 7, "freq": 3 },
+                                           // optional slow wave through the layer (hair
+                                           // drifting in water); fades out at its borders
       "tap": { "type": "ripple" },          // optional tap reaction: "ripple" (rings on
                                            // the water; size, rings, color) or "dart"
                                            // (shoots sideways and drifts back; distance)
