@@ -49,6 +49,7 @@ AFRAME.registerComponent("occluder", {
 //   { "type": "sway",   "x": 0.015, "period": 6, "phase": 0.3 }  left-right
 //   { "type": "circle", "radius": 0.004, "period": 10, "phase": 0.7, "direction": -1 }
 //   { "type": "sway", "x": 0, "y": 0.002, "scale": 0.008, "period": 4.5 }  breathing
+//   "flare": 0.07  also widens the layer along its own x by up to 7% (nostrils)
 // Distances are in painting widths, period in seconds, phase 0-1 (offsets
 // the start so layers don't move in sync). Moves the mesh inside the layer,
 // so it adds to depth-parallax instead of fighting it.
@@ -63,6 +64,7 @@ AFRAME.registerComponent("layer-motion", {
     direction: { default: 1 },
     scale: { default: 0 }, // e.g. 0.01 = grows and shrinks by 1% (breathing)
     twinkle: { default: 0 }, // e.g. 0.6 = opacity dips by up to 60% (twinkling stars)
+    flare: { default: 0 }, // e.g. 0.07 = widens along its own x by up to 7%, never narrower
   },
   tick: function (time) {
     const mesh = this.el.getObject3D("mesh");
@@ -92,7 +94,14 @@ AFRAME.registerComponent("layer-motion", {
       ry = by * (rs - 1);
       rz = bz * (R.f - 1);
     }
-    mesh.position.set((dx + tap.x + rx) / s.x, (dy + tap.y + ry) / s.y, rz);
+    // offsets are in painting axes; a rotated layer needs them in its own axes
+    let ox = dx + tap.x + rx, oy = dy + tap.y + ry;
+    const rot = this.el.object3D.rotation.z;
+    if (rot) {
+      const c = Math.cos(rot), sn = Math.sin(rot);
+      [ox, oy] = [ox * c + oy * sn, -ox * sn + oy * c];
+    }
+    mesh.position.set(ox / s.x, oy / s.y, rz);
     // opacity: twinkle, and fade in during the reveal for layers that ask for it
     if (d.twinkle || this.el.revealFade) {
       if (this.baseOpacity === undefined) this.baseOpacity = mesh.material.opacity;
@@ -104,6 +113,7 @@ AFRAME.registerComponent("layer-motion", {
       mesh.material.opacity = o;
     }
     mesh.scale.setScalar((1 + (d.scale ? d.scale * Math.sin(a) : 0) + tap.s) * rs);
+    if (d.flare) mesh.scale.x *= 1 + d.flare * (0.5 + 0.5 * Math.sin(a));
     this.velocitySign = Math.cos(a) >= 0 ? 1 : -1;
   },
 });
@@ -474,6 +484,8 @@ async function loadARExperience(manifest) {
         mediaEl.setAttribute("src", `#${assetId}`);
         mediaEl.setAttribute("position", overlay.position.join(" "));
         mediaEl.setAttribute("scale", overlay.scale.join(" "));
+        // optional "rotation": degrees around the axis facing the viewer
+        if (overlay.rotation) mediaEl.setAttribute("rotation", `0 0 ${overlay.rotation}`);
         mediaEl.setAttribute("geometry", "primitive: plane");
 
         if (overlay.url.mp4 || overlay.url.webm) {

@@ -86,6 +86,9 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
                                            // 1/-1); painting widths, seconds, phase 0-1
                                            // "scale": 0.01 also swells it by 1% (breathing)
                                            // "twinkle": 0.6 dims it by up to 60% (stars)
+                                           // "flare": 0.08 widens it along its own x by
+                                           // up to 8%, never narrower (nostrils)
+      "rotation": -42.2,                   // optional, degrees around the viewing axis
       "tap": { "type": "ripple" },          // optional tap reaction: "ripple" (rings on
                                            // the water; size, rings, color) or "dart"
                                            // (shoots sideways and drifts back; distance)

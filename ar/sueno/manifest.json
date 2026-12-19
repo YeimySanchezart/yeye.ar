@@ -1,6 +1,6 @@
 {
   "title": "Sueño",
-  "version": "2026-12-19f",
+  "version": "2026-12-20",
   "target": "target.mind",
   "instagram": {
     "url": "http://instagram.com/yeye.art_",
@@ -53,6 +53,8 @@
     {"id": "lily-pad-9", "url": {"webp": "assets/lily-pad-9.webp"}, "position": [0.3251, -0.1105, 0.12], "scale": [0.0515, 0.026, 1], "opacity": 1.0, "alphaTest": 0.3, "motion": {"type": "circle", "radius": 0.0063, "period": 11.7, "phase": 0.66, "direction": 1}, "tap": {"type": "ripple"}},
     {"id": "lotus-flower-and-bud", "url": {"webp": "assets/lotus-flower-and-bud.webp"}, "position": [0.3316, 0.0394, 0.15], "scale": [0.1361, 0.1746, 1], "opacity": 1.0, "alphaTest": 0.3, "motion": {"type": "sway", "x": 0.005, "period": 7.3, "phase": 0.2}},
     {"id": "coral", "url": {"webp": "assets/coral.webp"}, "position": [0.3592, -0.0941, 0.17], "scale": [0.1116, 0.1548, 1], "opacity": 1.0, "alphaTest": 0.3},
-    {"id": "leaves-plant", "url": {"webp": "assets/leaves-plant.webp"}, "position": [-0.3423, -0.0982, 0.2], "scale": [0.1154, 0.1341, 1], "opacity": 1.0, "alphaTest": 0.3}
+    {"id": "leaves-plant", "url": {"webp": "assets/leaves-plant.webp"}, "position": [-0.3423, -0.0982, 0.2], "scale": [0.1154, 0.1341, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "nose-patch", "url": {"webp": "assets/nose-patch.webp"}, "position": [0.0981, -0.0386, 0.0805], "scale": [0.1388, 0.1389, 1], "rotation": -42.2, "opacity": 1.0, "material": "depthWrite: false", "alphaTest": 0.01, "motion": {"type": "sway", "x": 0, "y": 0.0025, "scale": 0.01, "period": 5, "phase": 0}},
+    {"id": "nose", "url": {"webp": "assets/nose.webp"}, "position": [0.0981, -0.0386, 0.081], "scale": [0.1388, 0.1389, 1], "rotation": -42.2, "opacity": 1.0, "material": "depthWrite: false", "alphaTest": 0.01, "motion": {"type": "sway", "x": 0, "y": 0.0025, "scale": 0.01, "period": 5, "phase": 0, "flare": 0.08}}
   ]
 }
