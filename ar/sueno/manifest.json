@@ -1,10 +1,17 @@
 {
   "title": "Sueño",
-  "version": "2026-12-12f",
+  "version": "2026-12-19",
   "target": "target.mind",
   "instagram": {
     "url": "http://instagram.com/yeye.art_",
     "label": "yeye"
+  },
+  "reveal": {
+    "duration": 2.2,
+    "hold": 0.5,
+    "glow": {
+      "height": 0.4132
+    }
   },
   "overlays": [
     {"id": "frame-top", "url": {"jpg": "assets/backdrop.jpg"}, "position": [0, 0.9566, 0], "scale": [4, 1.5, 1], "occluder": true},

@@ -60,6 +60,10 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
   "mindar":     { "filterMinCF": 0.001 },  // optional MindAR tuning
   "stabilizer": { "wobbleThreshold": 0.008 },              // optional
   "parallax":   { "depthScale": 0.3 },     // optional, for all layers
+  "reveal": { "duration": 2.2, "hold": 0.5, "glow": { "height": 0.41 } },
+                                           // optional opening: layers start flat on
+                                           // the painting, then spread into depth with
+                                           // a light sweep (glow height = painting h/w)
   "overlays": [
     {
       "id": "bush-video",

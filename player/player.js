@@ -80,11 +80,101 @@ AFRAME.registerComponent("layer-motion", {
     const tap = this.el.tapOffset || { x: 0, y: 0, s: 0 };
     // the layer is scaled to its size, so convert painting widths to mesh units
     const s = this.el.object3D.scale;
-    mesh.position.set((dx + tap.x) / s.x, (dy + tap.y) / s.y, 0);
-    mesh.scale.setScalar(1 + (d.scale ? d.scale * Math.sin(a) : 0) + tap.s);
+    // opening reveal (see setupReveal): while it runs, the layer is pulled
+    // back toward the canvas plane, where it lines up with the painting
+    let rx = 0, ry = 0, rz = 0, rs = 1;
+    const R = REVEAL;
+    if (R.active && R.f !== 1 && this.el.basePos) {
+      const [bx, by, bz] = this.el.basePos;
+      rs = (R.distance - bz * R.f) / (R.distance - bz);
+      rx = bx * (rs - 1);
+      ry = by * (rs - 1);
+      rz = bz * (R.f - 1);
+    }
+    mesh.position.set((dx + tap.x + rx) / s.x, (dy + tap.y + ry) / s.y, rz);
+    mesh.scale.setScalar((1 + (d.scale ? d.scale * Math.sin(a) : 0) + tap.s) * rs);
     this.velocitySign = Math.cos(a) >= 0 ? 1 : -1;
   },
 });
+
+// ---------- Opening reveal ----------
+// With "reveal" in the manifest, the layers start flat on the painting (so
+// it looks like the real canvas), then spread out to their depths with a
+// small overshoot, and a soft light sweeps across. It plays when the
+// painting is first found, and again if it was lost for a while.
+const REVEAL = { active: false, f: 1, distance: 1 };
+
+function makeGlowTexture(color) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 4;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 256, 0);
+  grad.addColorStop(0, "rgba(0,0,0,0)");
+  grad.addColorStop(0.42, "rgba(0,0,0,0)");
+  grad.addColorStop(0.5, color);
+  grad.addColorStop(0.58, "rgba(0,0,0,0)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 4);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+function setupReveal(manifest) {
+  const cfg = manifest.reveal;
+  if (!cfg) return;
+  const root = document.getElementById("target-root");
+  REVEAL.active = true;
+  REVEAL.distance = cfg.alignDistance || 1;
+  const flat = cfg.flat ?? 0.04; // keep a sliver of depth so layers don't flicker
+  REVEAL.f = flat;
+  const hold = (cfg.hold ?? 0.5) * 1000;
+  const duration = (cfg.duration ?? 2.2) * 1000;
+  const overshoot = cfg.overshoot ?? 1.15;
+
+  let glow = null;
+  if (cfg.glow) {
+    const mat = new THREE.MeshBasicMaterial({
+      map: makeGlowTexture(cfg.glow.color || "rgba(255,240,210,1)"),
+      transparent: true, opacity: 0, depthTest: false, depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    glow = new THREE.Mesh(new THREE.PlaneGeometry(1, cfg.glow.height || 0.5), mat);
+    glow.position.z = cfg.glow.z ?? 0.002; // on the canvas plane, drawn over everything
+    glow.renderOrder = 2;
+    root.object3D.add(glow);
+  }
+
+  let playing = false;
+  let lostAt = null;
+  let played = false;
+  const play = () => {
+    if (playing) return;
+    playing = true;
+    played = true;
+    REVEAL.f = flat;
+    setTimeout(() => {
+      animateFor(duration, (t) => {
+        // ease out, past 1 by a little, then settle
+        const e = t < 0.7 ? easeOut(t / 0.7) * overshoot : overshoot - (overshoot - 1) * easeInOut((t - 0.7) / 0.3);
+        REVEAL.f = flat + (1 - flat) * e;
+        if (glow) {
+          glow.material.map.offset.x = 0.75 - 1.5 * t; // light band crosses left to right
+          glow.material.opacity = (cfg.glow.opacity ?? 0.55) * Math.sin(Math.PI * t);
+        }
+      }, () => {
+        REVEAL.f = 1;
+        if (glow) glow.material.opacity = 0;
+        playing = false;
+      });
+    }, hold);
+  };
+  root.addEventListener("targetFound", () => {
+    const away = lostAt ? Date.now() - lostAt : Infinity;
+    if (!played || away > (cfg.replayAfter ?? 10) * 1000) play();
+  });
+  root.addEventListener("targetLost", () => { lostAt = Date.now(); });
+}
 
 // ---------- Tap reactions ----------
 // Layers with "tap": { "type": "ripple" } send rings across the water when
@@ -437,6 +527,10 @@ async function loadARExperience(manifest) {
         );
 
         if (overlay.occluder) mediaEl.setAttribute("occluder", "");
+        mediaEl.basePos = overlay.position;
+        if (manifest.reveal && !overlay.occluder && !overlay.motion && !overlay.tap) {
+          mediaEl.setAttribute("layer-motion", "x: 0; y: 0"); // carries the reveal
+        }
         if (overlay.motion) mediaEl.setAttribute("layer-motion", toAttr(overlay.motion));
         if (overlay.tap) {
           // tap reactions move the layer through layer-motion
@@ -459,6 +553,8 @@ async function loadARExperience(manifest) {
         );
       }
     });
+
+    setupReveal(manifest);
 
     // Wait for all videos to be ready before showing the scene
     const waitForAllVideosReady = async () => {
