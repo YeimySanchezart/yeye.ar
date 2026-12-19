@@ -14,7 +14,7 @@
          phones pick up player updates instead of keeping a stale cached copy -->
     <script>
       (function () {
-        var v = Math.floor(Date.now() / 600000);
+        var v = Math.floor(Date.now() / 60000);
         document.write('<link rel="stylesheet" href="../../player/player.css?v=' + v + '" />');
         ["components/chroma-key.js", "components/depth-parallax.js",
          "components/tracking-stabilizer.js", "player.js"].forEach(function (f) {
