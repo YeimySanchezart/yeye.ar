@@ -62,6 +62,7 @@ AFRAME.registerComponent("layer-motion", {
     phase: { default: 0 },
     direction: { default: 1 },
     scale: { default: 0 }, // e.g. 0.01 = grows and shrinks by 1% (breathing)
+    twinkle: { default: 0 }, // e.g. 0.6 = opacity dips by up to 60% (twinkling stars)
   },
   tick: function (time) {
     const mesh = this.el.getObject3D("mesh");
@@ -92,6 +93,16 @@ AFRAME.registerComponent("layer-motion", {
       rz = bz * (R.f - 1);
     }
     mesh.position.set((dx + tap.x + rx) / s.x, (dy + tap.y + ry) / s.y, rz);
+    // opacity: twinkle, and fade in during the reveal for layers that ask for it
+    if (d.twinkle || this.el.revealFade) {
+      if (this.baseOpacity === undefined) this.baseOpacity = mesh.material.opacity;
+      let o = this.baseOpacity;
+      if (d.twinkle) o *= 1 - d.twinkle * (0.5 + 0.5 * Math.sin(a));
+      if (this.el.revealFade && R.active && R.f !== 1) {
+        o *= Math.min(1, Math.max(0, (R.f - R.flat) / (1 - R.flat)));
+      }
+      mesh.material.opacity = o;
+    }
     mesh.scale.setScalar((1 + (d.scale ? d.scale * Math.sin(a) : 0) + tap.s) * rs);
     this.velocitySign = Math.cos(a) >= 0 ? 1 : -1;
   },
@@ -127,6 +138,7 @@ function setupReveal(manifest) {
   REVEAL.active = true;
   REVEAL.distance = cfg.alignDistance || 1;
   const flat = cfg.flat ?? 0.04; // keep a sliver of depth so layers don't flicker
+  REVEAL.flat = flat;
   REVEAL.f = flat;
   const hold = (cfg.hold ?? 0.5) * 1000;
   const duration = (cfg.duration ?? 2.2) * 1000;
@@ -514,7 +526,8 @@ async function loadARExperience(manifest) {
           mediaEl.setAttribute(
             "material",
             `transparent: true; opacity: ${overlay.opacity || 1.0}` +
-              (overlay.alphaTest ? `; alphaTest: ${overlay.alphaTest}` : "")
+              (overlay.alphaTest ? `; alphaTest: ${overlay.alphaTest}` : "") +
+              (overlay.material ? `; ${overlay.material}` : "") // extra A-Frame material settings
           );
           console.log(`🖼️ Creating image element for ${overlay.id}`);
         }
@@ -528,6 +541,7 @@ async function loadARExperience(manifest) {
 
         if (overlay.occluder) mediaEl.setAttribute("occluder", "");
         mediaEl.basePos = overlay.position;
+        mediaEl.revealFade = !!overlay.revealFade;
         if (manifest.reveal && !overlay.occluder && !overlay.motion && !overlay.tap) {
           mediaEl.setAttribute("layer-motion", "x: 0; y: 0"); // carries the reveal
         }

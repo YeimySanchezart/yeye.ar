@@ -1,6 +1,6 @@
 {
   "title": "Sueño",
-  "version": "2026-12-19",
+  "version": "2026-12-19c",
   "target": "target.mind",
   "instagram": {
     "url": "http://instagram.com/yeye.art_",
@@ -21,6 +21,10 @@
     {"id": "backdrop", "url": {"jpg": "assets/backdrop.jpg"}, "position": [0, 0, -0.3], "scale": [1.3, 0.5372, 1], "opacity": 1.0},
     {"id": "hair", "url": {"webp": "assets/hair.webp"}, "position": [0, 0, -0.03], "scale": [1.03, 0.4256, 1], "opacity": 1.0, "alphaTest": 0.3},
     {"id": "water", "url": {"webp": "assets/water.webp"}, "position": [0, 0, 0.0], "scale": [1.0, 0.4132, 1], "opacity": 1.0, "alphaTest": 0.3},
+    {"id": "sky-haze", "url": {"webp": "assets/sky-haze.webp"}, "position": [0, 0.0997, 0.003], "scale": [1.994, 1.036, 1], "opacity": 1.0, "revealFade": true, "material": "depthWrite: false", "alphaTest": 0.01},
+    {"id": "sky-stars-1", "url": {"webp": "assets/sky-stars-1.webp"}, "position": [0, 0.0996, 0.004], "scale": [1.992, 1.0349, 1], "opacity": 1.0, "revealFade": true, "alphaTest": 0.2, "motion": {"type": "sway", "x": 0, "twinkle": 0.5, "period": 3.1, "phase": 0}},
+    {"id": "sky-stars-2", "url": {"webp": "assets/sky-stars-2.webp"}, "position": [0, 0.097, 0.03], "scale": [1.94, 1.0079, 1], "opacity": 1.0, "revealFade": true, "alphaTest": 0.2, "motion": {"type": "sway", "x": 0, "twinkle": 0.6, "period": 4.3, "phase": 0.4}},
+    {"id": "sky-stars-3", "url": {"webp": "assets/sky-stars-3.webp"}, "position": [0, 0.094, 0.06], "scale": [1.88, 0.9768, 1], "opacity": 1.0, "revealFade": true, "alphaTest": 0.2, "motion": {"type": "sway", "x": 0, "twinkle": 0.7, "period": 2.7, "phase": 0.7}},
     {"id": "sparkle-dots", "url": {"webp": "assets/sparkle-dots.webp"}, "position": [-0.3264, 0.1414, -0.25], "scale": [0.5725, 0.1911, 1], "opacity": 1.0, "alphaTest": 0.3},
     {"id": "star-big", "url": {"webp": "assets/star-big.webp"}, "position": [-0.3652, 0.226, -0.22], "scale": [0.0275, 0.0313, 1], "opacity": 1.0, "alphaTest": 0.3},
     {"id": "star-small-2", "url": {"webp": "assets/star-small-2.webp"}, "position": [-0.5594, 0.0616, -0.21], "scale": [0.0147, 0.0144, 1], "opacity": 1.0, "alphaTest": 0.3},

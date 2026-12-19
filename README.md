@@ -85,9 +85,12 @@ GitHub Pages or a tunnel such as `npx localtunnel` / `ngrok`.
                                            // amplitude) or "circle" (radius, direction
                                            // 1/-1); painting widths, seconds, phase 0-1
                                            // "scale": 0.01 also swells it by 1% (breathing)
+                                           // "twinkle": 0.6 dims it by up to 60% (stars)
       "tap": { "type": "ripple" },          // optional tap reaction: "ripple" (rings on
                                            // the water; size, rings, color) or "dart"
                                            // (shoots sideways and drifts back; distance)
+      "material": "depthWrite: false",     // optional extra A-Frame material settings
+      "revealFade": true,                  // optional: fade in during the opening reveal
       "occluder": true,                    // optional: draw nothing but hide what is
                                            // behind (e.g. a frame around the canvas)
       "parallax": { "depthScale": 0.2 }    // optional, overrides for this layer
